@@ -7,7 +7,7 @@ class TodoDatabase:
         self.create_table()
 
     def create_table(self):
-        with self.connection():
+        with self.connection:
             self.connection.execute("""
             CREATE TABLE IF NOT EXISTS tasks (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -37,7 +37,7 @@ class TodoDatabase:
 
     def delete_task(self, task_id):
         with self.connection:
-            self.connection.execute("DELETE FROM tasks WHERE id = ?", (task_id))
+            self.connection.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
 
     def close(self):
         self.connection.close()

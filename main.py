@@ -1,6 +1,6 @@
 import sys
 import sqlite3
-from PySide6.QtWidgets import QApplication, QMainWindow, QLabel, QFormLayout, QWidget, QLineEdit, QPushButton, QListWidget
+from PySide6.QtWidgets import QApplication, QMainWindow, QLabel, QFormLayout, QWidget, QLineEdit, QPushButton, QListWidget, QListWidgetItem
 from PySide6.QtCore import Qt
 from database import TodoDatabase
 
@@ -30,13 +30,14 @@ class MainWindow(QMainWindow):
         self.task_list = QListWidget()
         self.layout_form.addRow(self.task_list)
 
-        self.row_count = 0
-        self.create_rows(f"{self.row_count}:", QLineEdit())
-
-        self.add_button = QPushButton("Adicionar Linha")
+        self.add_button = QPushButton("Add Task")
         self.add_button.clicked.connect(self.create_rows_clicked)
-        self.layout_form.addWidget(self.add_button)
+        self.layout_form.addRow(self.add_button)
         self.add_button.clicked.connect(self.handle_add_task)
+
+        self.delete_button = QPushButton("Delete Task")
+        self.delete_button.clicked.connect(self.handle_delete_task)
+        self.layout_form.addRow(self.delete_button)
 
         self.load_tasks()
 
@@ -54,11 +55,20 @@ class MainWindow(QMainWindow):
             self.task_input.clear()
             self.load_tasks()
 
+    def handle_delete_task(self):
+        item = self.task_list.currentItem()
+        if item is None:
+            return
+        task_id = item.data(Qt.UserRole)
+        self.db.delete_task(task_id)
+        self.load_tasks()
+
     def load_tasks(self):
         self.task_list.clear()
-        tasks = self.db.get_all_tasks()
-        for task in tasks:
-            self.task_list.addItem(task['task_name'])
+        for task in self.db.get_all_tasks():
+            item = QListWidgetItem(task['task_name'])
+            item.setData(Qt.UserRole, task['id'])
+            self.task_list.addItem(item)
 
     def closeEvent(self, event):
         self.db.close()
